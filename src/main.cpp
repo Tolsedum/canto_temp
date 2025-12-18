@@ -188,13 +188,9 @@ void parserLang(){
 
 
 /** https://ruden.github.io/twig-docs-ru/templates.html
- * ToDo
- * Реализовать некоторые стандартные фильтры
- * Добавление фильтров клиента
- * Добавление инструкций клиента
- * Экранирование HTML
- * Вывод предупреждения для отладки
+ * ToDo Вывод предупреждения для отладки
  * Создать throw объект для обработки ошибок
+ * Основные инструкции
 */
 
 /*
@@ -260,6 +256,10 @@ void parserLang(){
 
 /**
  * Выполнил:
+ * Экранирование HTML
+ * Добавление инструкций клиента
+ * Добавление фильтров клиента
+ * Реализовать некоторые стандартные фильтры
  * Добавлен тег for
  * Наследование шаблонов 
  * Перенести getBoolDicVar, isEmptyDicVar и compare в tools
@@ -277,17 +277,18 @@ void parserLang(){
  */
 
 int main(){ // int argc, char *argv[]
-    std::string str{"&gt;  A 'quote' is <b>\"bold\"</b>   &frasl;"};
-    std::cout <<
-        canto_temp::parser_logic::entityParser(str)
-    << std::endl;
-
+    // std::string str{"&gt;  A 'quote' is <b>\"bold\"</b>   &frasl;"};
+    // std::cout <<
+    //     canto_temp::parser_logic::htmlEscaping(str)
+    // << std::endl;
     // testVar();
     // parserMony();
     // parserLang();
     // exit(0);
-    // listTest();
+
+    listTest();
     
     return 0;
     
 }
+// g++ -std=c++20 -fPIC -shared -Wall -Wextra -static  -Iinclude -Iinclude/content_reader -Iinclude/canto_temp -Iinclude/canto_temp/parser_logic -o output/libcantotemp.so src/canto_temp/Parser.o src/canto_temp/parser_logic/Extends.o src/canto_temp/parser_logic/Tag.o src/canto_temp/parser_logic/Token.o src/canto_temp/parser_logic/tools.o src/canto_temp/parser_logic/Variables.o -lcontentreader -Llib

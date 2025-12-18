@@ -122,7 +122,9 @@ namespace parser_logic{
     }
 
     template<class T, class Cell>
-    std::string scanContentByCloseTag(T& token, std::string tag_name, Cell){
+    std::string scanContentByCloseTag(
+        T& token, std::string tag_name, Cell
+    ){
         int open_teg = 1;
         std::string ret_value{};
         while (token.getIterCount()){

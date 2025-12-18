@@ -6,7 +6,7 @@
 
 namespace canto_temp{
     class Parser{
-        bool if_exit_;
+        bool if_exit_, is_append_;
         int iter_count_;
         std::string* output_;
         ContentReader container_;
@@ -66,6 +66,7 @@ namespace canto_temp{
         void forInstruction(Tag &tag);
         /********************* END Instructions *********************/
     public:
+        Parser(){}
         Parser(
             std::string& output,
             ContentSettings& contentSettings
@@ -81,8 +82,13 @@ namespace canto_temp{
         );
         ~Parser(){};
 
+        void initParser(
+            std::string& output,
+            ContentSettings& contentSettings
+        );
+
         void assign(std::map<std::string, nlohmann::json>&);
-        void assign(std::string&, std::map<std::string, nlohmann::json>&);
+        void assign(std::string&, nlohmann::json&);
 
         void render(
             std::string tag_name = ""
@@ -100,6 +106,8 @@ namespace canto_temp{
             std::string& func_name, 
             std::function<void(Tag&)>
         );
+
+        bool isAppend(){return is_append_;};
     };
 };
 

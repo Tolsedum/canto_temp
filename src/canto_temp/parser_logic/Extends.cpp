@@ -29,6 +29,7 @@ canto_temp::parser_logic::Extends::getBlockContent(
                 parser_logic::getWord(tag, Tag::Cell::id);
             if(word == "parent()"){
                 insert_parent_content = true;
+                content.append("<--@"+name_block+"@-->");
                 parser_logic::skipBy(tag, Tag::Cell::var_close);
             }else{
                 content.append(
@@ -51,9 +52,14 @@ canto_temp::parser_logic::Extends::getBlockContent(
                     tag, Tag::Cell::instruction_close
                 );
                 tag.next();
+                Block child_block = getBlock(word);
+                if(child_block.notEmpty()){
+                    content.append(child_block.getContent());
+                }
                 for (auto &&bl : getBlockContent(word, tag)){
                     ret_value.push_back(bl);
                 }
+                
             }else if(word == "endblock"){
                 parser_logic::skipBy(
                     tag, 

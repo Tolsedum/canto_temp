@@ -56,7 +56,7 @@ void pars(
         file_iter++;
         std::string output;
         startParser(file_name, output, list_vars);
-        std::cout << file_name << std::endl;
+        std::cout << file_name << std::endl << output << std::endl;
         list_source_results.push_back(output);
     }
 
@@ -141,7 +141,8 @@ void listTest(){
     };
     
     std::vector<std::string> loop{
-        "tests/current",
+        "tests/test_current_problem",
+        // "tests/current",
         // "tests/extends",
         // "tests/comments",
         // "tests/getting_var",

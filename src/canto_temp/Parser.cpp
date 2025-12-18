@@ -28,6 +28,7 @@ void canto_temp::Parser::contentInit(
     ContentSettings&& contentSettings
 ){
     if_exit_ = false;
+    is_append_ = false;
     container_.contentInit(
         std::forward<ContentSettings>(contentSettings)
     );
@@ -42,6 +43,14 @@ void canto_temp::Parser::contentInit(
     }
 }
 
+void canto_temp::Parser::initParser(
+    std::string& output,
+    ContentSettings& contentSettings
+){
+    output_ = &output;
+    contentInit(std::move(contentSettings));
+}
+
 void canto_temp::Parser::assign(
     std::map<std::string, nlohmann::json>& list
 ){
@@ -52,7 +61,7 @@ void canto_temp::Parser::assign(
 }
 
 void canto_temp::Parser::assign(
-    std::string& key, std::map<std::string, nlohmann::json>& obj
+    std::string& key, nlohmann::json& obj
 ){
     obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
 }
@@ -85,9 +94,11 @@ bool canto_temp::Parser::breakLogic(
 
 void canto_temp::Parser::append(char c){
     output_->append(1, c);
+    is_append_ = true;
 }
 void canto_temp::Parser::append(std::string str){
     output_->append(str);
+    is_append_ = true;
 }
 
 
@@ -125,11 +136,15 @@ void canto_temp::Parser::render(
                     append(str);
                 }
             }else if(cell == Tag::Cell::instruction_open){
+                
+                
                 tag.next();
                 parser_logic::skipSpace(tag);
                 std::string instruction_name = parser_logic::getWord(
                     tag, Tag::Cell::id
                 );
+                
+                
                 if(input_instruction.empty() 
                     && instruction_name != "extends"
                 ){
@@ -146,7 +161,7 @@ void canto_temp::Parser::render(
                 readInstruction(
                     instruction_name, tag
                 );
-                parser_logic::skipSpace(tag);
+                 parser_logic::skipSpace(tag);
             }else if(cell == Tag::Cell::comment_open){
                 parser_logic::skipBy (
                     tag, Tag::Cell::comment_close
@@ -182,6 +197,7 @@ void canto_temp::Parser::render(
     if(not_skip_append){
         append(tag.getCurrent());
     }
+    
     // extends_->render((*output_));
     renderExtensions();
 }
@@ -261,14 +277,20 @@ void canto_temp::Parser::renderExtensions(){
     if(extends_->getRender()){
         if_exit_ = false;
         ContentSettings contentSettings;
-        contentSettings.setFileName(extends_->getMainFileName());
-        container_.contentInit(
-            std::forward<ContentSettings>(contentSettings)
-        );
-        iter_count_ = container_.size() - container_.pos();
-        extends_->setSaveBlocks(false);
-        extends_->setRender(false);
-        render();
+        if(std::filesystem::exists(extends_->getMainFileName())){
+            contentSettings.setFileName(extends_->getMainFileName());
+            container_.contentInit(
+                std::forward<ContentSettings>(contentSettings)
+            );
+            iter_count_ = container_.size() - container_.pos();
+            extends_->setSaveBlocks(false);
+            extends_->setRender(false);
+            render();
+        }else{
+            output_->append("File is not exists: " 
+                + extends_->getMainFileName()
+            );
+        }
     }
 }
 
@@ -303,13 +325,22 @@ void canto_temp::Parser::blockInstruction(Tag &tag){
     }else{
         parser_logic::Block block = extends_->getBlock(word);
         std::string content{};
-        if(block.getInsertParentContent()){
-            for (auto &&block2 : extends_->getBlockContent(word, tag)){
-                content.append(block2.getContent());
-            }
-        }
-        if(block.notEmpty()){
+        
+        if(block.notEmpty()){ 
             content.append(block.getContent());
+            if(block.getInsertParentContent()){
+                for (auto &&block2 : extends_->getBlockContent(word, tag)){
+                    std::string label{"<--@"+word+"@-->"};
+                    if(std::size_t pos = content.find(label);
+                        pos != std::string::npos
+                    ){
+                        std::string tmp{content.substr(0, pos)};
+                        content.erase(0, pos + label.length());
+                        tmp.append(block2.getContent() + content);
+                        content = tmp;
+                    }
+                }
+            }
             auto dict = obj_list_;
             ContentSettings contentSettings;
             contentSettings.setContent(content);
@@ -318,8 +349,16 @@ void canto_temp::Parser::blockInstruction(Tag &tag){
                 contentSettings,
                 extends_
             );
+            
             parser.assign(dict);
             parser.render();
+        }
+        
+        if(!block.getInsertParentContent()){
+            parser_logic::skipBy (
+                tag, Tag::Cell::instruction_close
+            );
+            tag.getNext();
         }
     }
 }
@@ -482,6 +521,7 @@ void canto_temp::Parser::includeInstruction(Tag &tag){
         parser.render();
     }else {
         // ToDo error
+        output_->append("File is not exists: " + file_name);
     }
 }
 
