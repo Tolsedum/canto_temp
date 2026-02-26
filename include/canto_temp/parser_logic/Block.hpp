@@ -13,6 +13,7 @@ namespace parser_logic{
 
         bool insert_parent_content_;
         std::string block_name_, content_;
+        std::vector<Block> child_;
 
     public:
         Block(
@@ -24,12 +25,26 @@ namespace parser_logic{
             , block_name_(block_name)
             , content_(content)
         {};
+        Block(
+            std::string block_name
+        )
+            : block_name_(block_name)
+        {
+            insert_parent_content_ = false;
+        };
         Block(){};
         ~Block(){};
 
-        bool notEmpty(){return !content_.empty();};
-        bool getInsertParentContent(){return insert_parent_content_;};
-        std::string getContent(){return content_;};
+        void setContent(std::string str);
+        void setInsertParentContent(bool state);
+        void setBlockName(std::string);
+        void append(char c);
+        void append(std::string str);
+        void appendChild(Block);
+        bool notEmpty();
+        bool getInsertParentContent();
+        std::string getContent();
+        std::string getNameBlock();
     };
 }// parser_logic
 }// canto_temp

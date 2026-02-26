@@ -7,15 +7,19 @@
 CXX = g++
 
 # define any compile-time flags
-CXXFLAGS	:= -std=c++20 -Wall -Wextra  -fPIC -shared  #-static   # -g -ggdb -static 
+# CXXFLAGS	:= -std=c++20 -Wall -Wextra -g -ggdb
+CXXFLAGS	:= -std=c++20 -Wall -Wextra  -shared -fPIC -rdynamic # -static
+# ar -src output/lib/canto_temp.a src/main.o src/view/ViewConnector.o src/canto_temp/CantoTemp.o src/canto_temp/Parser.o src/canto_temp/parser_logic/Extends.o src/canto_temp/parser_logic/Tag.o src/canto_temp/parser_logic/Token.o src/canto_temp/parser_logic/tools.o src/canto_temp/parser_logic/Variables.o
+
 
 # define library paths in addition to /usr/lib
 #   if I wanted to include libraries not in /usr/lib I'd specify
 #   their path using -Lpath, something like:
-LFLAGS = -lcontentreader
+LFLAGS = -lcontentreader #-lcantotemp
 
 # define output directory
-OUTPUT	:= output
+# OUTPUT	:= output
+OUTPUT	:= output/lib
 
 # define source directory
 SRC		:= src
@@ -27,7 +31,7 @@ INCLUDE	:= include
 LIB		:= lib
 
 ifeq ($(OS),Windows_NT)
-MAIN	:= main.exe
+MAIN	:= canto_temp.dll
 SOURCEDIRS	:= $(SRC)
 INCLUDEDIRS	:= $(INCLUDE)
 LIBDIRS		:= $(LIB)
@@ -35,7 +39,8 @@ FIXPATH = $(subst /,\,$1)
 RM			:= del /q /f
 MD	:= mkdir
 else
-MAIN	:= main
+# MAIN	:= main
+MAIN	:= canto_temp.so
 SOURCEDIRS	:= $(shell find $(SRC) -type d)
 INCLUDEDIRS	:= $(shell find $(INCLUDE) -type d)
 LIBDIRS		:= $(shell find $(LIB) -type d)

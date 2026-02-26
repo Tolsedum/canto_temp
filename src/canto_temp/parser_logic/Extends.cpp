@@ -14,9 +14,8 @@ std::vector<canto_temp::parser_logic::Block>
 canto_temp::parser_logic::Extends::getBlockContent(
     std::string name_block, Tag &tag
 ){
-    std::string content{};
+    parser_logic::Block newBlock(name_block);
     std::vector<parser_logic::Block> ret_value{};
-    bool insert_parent_content = false;
     
     while (tag.getIterCount()){
         Tag::Cell cell = tag.getCell();
@@ -28,11 +27,11 @@ canto_temp::parser_logic::Extends::getBlockContent(
             std::string word = 
                 parser_logic::getWord(tag, Tag::Cell::id);
             if(word == "parent()"){
-                insert_parent_content = true;
-                content.append("<--@"+name_block+"@-->");
+                newBlock.setInsertParentContent(true);
+                newBlock.append("<--@"+name_block+"@-->");
                 parser_logic::skipBy(tag, Tag::Cell::var_close);
             }else{
-                content.append(
+                newBlock.append(
                     "{{" 
                     + word 
                     + parser_logic::getStringByCell(
@@ -53,13 +52,20 @@ canto_temp::parser_logic::Extends::getBlockContent(
                 );
                 tag.next();
                 Block child_block = getBlock(word);
-                if(child_block.notEmpty()){
-                    content.append(child_block.getContent());
-                }
-                for (auto &&bl : getBlockContent(word, tag)){
-                    ret_value.push_back(bl);
+                if(child_block.getNameBlock().empty()){
+                    child_block.setBlockName(word);
                 }
                 
+                for (auto &&bl : getBlockContent(word, tag)){
+                    // ret_value.push_back(bl);
+                    child_block.appendChild(bl);
+                }
+                if(child_block.notEmpty()){
+                    newBlock.appendChild(child_block);
+                    newBlock.append("<--@" + child_block.getNameBlock() + "@-->");
+                    // newBlock.append(child_block.getContent());
+                }
+                newBlock.append(tag.getCurrent());
             }else if(word == "endblock"){
                 parser_logic::skipBy(
                     tag, 
@@ -68,7 +74,7 @@ canto_temp::parser_logic::Extends::getBlockContent(
                 tag.next();
                 break;
             }else{
-                content.append(
+                newBlock.append(
                     "{%" 
                     + word 
                     + parser_logic::getStringByCell(
@@ -77,15 +83,13 @@ canto_temp::parser_logic::Extends::getBlockContent(
                 );
             }
         }else{
-            content.append(1, tag.getCurrent());
+            newBlock.append(tag.getCurrent());
         }
         tag.next();
     }
     
-    if(!empty(content)){
-        ret_value.push_back(Block(
-            name_block, content, insert_parent_content
-        ));
+    if(newBlock.notEmpty()){
+        ret_value.push_back(newBlock);
     }
     return ret_value;
 }

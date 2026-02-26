@@ -1,7 +1,7 @@
 #ifndef PARSER_HPP
 #define PARSER_HPP
 
-#include "ContentReader.hpp"
+// #include "ContentReader.hpp"
 #include "canto_temp/parser_logic/Extends.hpp"
 
 namespace canto_temp{
@@ -28,6 +28,7 @@ namespace canto_temp{
          * For class constructor
          */
         void contentInit(ContentSettings&& contentSettings);
+        
         /**
          * @brief Get instruction ( {%instruction%} )
          * @return String result
@@ -86,6 +87,7 @@ namespace canto_temp{
             std::string& output,
             ContentSettings& contentSettings
         );
+        void shutdown();
 
         void assign(std::map<std::string, nlohmann::json>&);
         void assign(std::string&, nlohmann::json&);

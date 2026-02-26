@@ -43,6 +43,16 @@ void canto_temp::Parser::contentInit(
     }
 }
 
+void canto_temp::Parser::shutdown(){
+    if_exit_ = false;
+    is_append_ = false;
+    container_.clear();
+    iter_count_ = 0;
+    var_controller_.reset();
+    extends_.reset();
+    obj_list_.clear();
+}
+
 void canto_temp::Parser::initParser(
     std::string& output,
     ContentSettings& contentSettings
@@ -126,6 +136,7 @@ void canto_temp::Parser::render(
             Tag::Cell cell = tag.getCell();
             if(cell == Tag::Cell::eof){
                 not_skip_append = false;
+                append(tag.getCurrent());
                 break;
             }else if(cell == Tag::Cell::var_open){
                 tag.next();
