@@ -1,19 +1,28 @@
 {% extends "tests/test_current_problem/main.html" %}
 
 {% block title %}Title{% endblock %}
-
+{% block links %}My kinks{% endblock %}
 {% block head %}
-    {{ parent() }}
-    <style type="text/css">
-        .important { color: #336699; }
-    </style>
-    
-{% endblock %}
+    {{parent()}}
+    <!-- <style>
+        /* Кастомный скролл для канбан-досок */
+        .scrollbar-thin::-webkit-scrollbar {
+        height: 6px;
+        width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+        background: #F3F4F6;
+        border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #D1D5DB;
+        border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: #9CA3AF;
+        }
+  </style> -->
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> -->
 
-{% block content %} This content{% endblock %}
-
-{% block footer %}
-{{ parent() }}    
-footer
-    
 {% endblock %}
