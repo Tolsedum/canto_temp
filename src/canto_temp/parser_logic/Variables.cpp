@@ -288,12 +288,21 @@ nlohmann::json canto_temp::parser_logic::Variables::scanLeftBracket(
     token.next();
     if(token.getCell() == Token::Cell::number){
         nlohmann::json num = scanNumeric(token);
+        // if(num.is_number_unsigned()){
+        //     ret_value = dict[(unsigned)num];
+        // }else if(num.is_number_integer()){
+        //     ret_value = dict[(int)num];
+        // }else if(num.is_number_float()){
+        //     ret_value = dict[(float)num];
+        // }
         if(num.is_number_unsigned()){
-            ret_value = dict[(unsigned)num];
+            ret_value = dict[std::to_string(num.get<unsigned long long>())];
         }else if(num.is_number_integer()){
-            ret_value = dict[(int)num];
+            ret_value = dict[std::to_string(num.get<long long>())];
         }else if(num.is_number_float()){
-            ret_value = dict[(float)num];
+            std::stringstream ss;
+            ss << std::fixed << std::setprecision(10) << num.get<double>();
+            ret_value = dict[ss.str()];
         }
     }else if(token.getCell() == Token::Cell::string){
         ret_value = dict[scanString(token)];

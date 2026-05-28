@@ -8,7 +8,7 @@ CXX = g++
 
 # define any compile-time flags
 # CXXFLAGS	:= -std=c++20 -Wall -Wextra -g -ggdb
-CXXFLAGS	:= -std=c++20 -Wall -Wextra  -shared -fPIC -rdynamic # -static
+CXXFLAGS	:= -std=c++23 -Wall -Wextra  -shared -fPIC -rdynamic # -static
 # ar -src output/lib/canto_temp.a src/main.o src/view/ViewConnector.o src/canto_temp/CantoTemp.o src/canto_temp/Parser.o src/canto_temp/parser_logic/Extends.o src/canto_temp/parser_logic/Tag.o src/canto_temp/parser_logic/Token.o src/canto_temp/parser_logic/tools.o src/canto_temp/parser_logic/Variables.o
 
 

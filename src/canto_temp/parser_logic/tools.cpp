@@ -39,11 +39,12 @@ void canto_temp::parser_logic::abs_(
     nlohmann::json
 ){
     if(dict.is_number_unsigned()){
-        dict = abs((unsigned)dict);
+        // dict = std::abs((unsigned long long)dict);
+        return;
     }else if(dict.is_number_integer()){
-        dict = abs((int)dict);
+        dict = std::abs((int)dict);
     }else if(dict.is_number_float()){
-        dict = abs((float)dict);
+        dict = std::abs((double)dict);
     }
 }
 
@@ -424,7 +425,7 @@ void canto_temp::parser_logic::e(
                 res += text[i];
             }
         }
-skip_append_char:
+skip_append_char: ;
     }
     return res;
 }
