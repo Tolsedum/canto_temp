@@ -1,6 +1,6 @@
 src/canto_temp/CantoTemp.o: src/canto_temp/CantoTemp.cpp \
  include/canto_temp/CantoTemp.hpp \
- /media/tolsedum/user/IT/progects/my_site/include/canto_temp/CantoTempPlugin.hpp \
+ /media/tolsedum/user/IT/progects/my_site/include/Plugins/CantoTemp/TemplateEngine.hpp \
  include/canto_temp/json.hpp include/canto_temp/Parser.hpp \
  include/canto_temp/parser_logic/Extends.hpp \
  include/canto_temp/parser_logic/Block.hpp \

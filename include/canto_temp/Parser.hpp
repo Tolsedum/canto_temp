@@ -12,7 +12,8 @@ namespace canto_temp{
         ContentReader container_;
         std::shared_ptr<parser_logic::Variables> var_controller_;
         std::shared_ptr<parser_logic::Extends> extends_;
-        std::map<std::string, nlohmann::json> obj_list_;
+        // std::map<std::string, nlohmann::json> obj_list_;
+        nlohmann::json obj_list_;
         std::map<std::string, std::function
             <void(Tag&)>
         > instructions_;
@@ -91,6 +92,11 @@ namespace canto_temp{
 
         void assign(std::map<std::string, nlohmann::json>&);
         void assign(std::string&, nlohmann::json&);
+        void assign(nlohmann::json&);
+
+        void assign(std::map<std::string, nlohmann::json>&&);
+        void assign(std::string&&, nlohmann::json&&);
+        void assign(nlohmann::json&&);
 
         void render(
             std::string tag_name = ""

@@ -364,6 +364,12 @@ void canto_temp::parser_logic::round(
     }
 }
 
+void canto_temp::parser_logic::strip_html(
+    nlohmann::json& dict, nlohmann::json
+){
+    dict = stripHtml(dict.get<std::string>());
+}
+
 void canto_temp::parser_logic::e(
     nlohmann::json& dict, nlohmann::json
 ){
@@ -371,6 +377,17 @@ void canto_temp::parser_logic::e(
 }
 
 /** ------------------- END Filters ------------------ */
+
+std::string canto_temp::parser_logic::stripHtml(const std::string& str) {
+    std::string result;
+    bool inTag = false;
+    for (char c : str) {
+        if (c == '<') inTag = true;
+        else if (c == '>') inTag = false;
+        else if (!inTag) result += c;
+    }
+    return result;
+}
 
  std::string canto_temp::parser_logic::htmlEscaping(std::string text){
     std::unordered_map<std::string, char> convert({

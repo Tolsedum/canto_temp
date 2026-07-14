@@ -1,7 +1,8 @@
 #include "canto_temp/parser_logic/Variables.hpp"
 
 canto_temp::parser_logic::Variables::Variables(
-    std::map<std::string, nlohmann::json> *obj_list,
+    // std::map<std::string, nlohmann::json> *obj_list,
+    nlohmann::json *obj_list,
     ContentReader &container,
     int &iter_count
 )

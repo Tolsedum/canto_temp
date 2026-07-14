@@ -51,6 +51,7 @@ void canto_temp::Parser::shutdown(){
     var_controller_.reset();
     extends_.reset();
     obj_list_.clear();
+    output_ = nullptr;
 }
 
 void canto_temp::Parser::initParser(
@@ -64,16 +65,53 @@ void canto_temp::Parser::initParser(
 void canto_temp::Parser::assign(
     std::map<std::string, nlohmann::json>& list
 ){
-    for (auto &&obj : list){
-        obj_list_.insert(std::pair<std::string, nlohmann::json>
-            (obj.first, obj.second));
+    // for (auto &&obj : list){
+    //     obj_list_.insert(std::pair<std::string, nlohmann::json>
+    //         (obj.first, obj.second));
+    // }
+    for (auto [key, value] : list){
+        obj_list_[key] = value;
     }
 }
 
 void canto_temp::Parser::assign(
     std::string& key, nlohmann::json& obj
 ){
-    obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
+    // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
+    obj_list_[key] = obj;
+}
+
+void canto_temp::Parser::assign(
+    nlohmann::json& obj
+){
+    // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
+    obj_list_ = obj;
+}
+
+void canto_temp::Parser::assign(
+    std::map<std::string, nlohmann::json>&& list
+){
+    // for (auto &&obj : list){
+    //     obj_list_.insert(std::pair<std::string, nlohmann::json>
+    //         (obj.first, obj.second));
+    // }
+    for (auto [key, value] : list){
+        obj_list_[key] = value;
+    }
+}
+
+void canto_temp::Parser::assign(
+    std::string&& key, nlohmann::json&& obj
+){
+    // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
+    obj_list_[key] = obj;
+}
+
+void canto_temp::Parser::assign(
+    nlohmann::json&& obj
+){
+    // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
+    obj_list_ = obj;
 }
 
 bool canto_temp::Parser::breakLogic(

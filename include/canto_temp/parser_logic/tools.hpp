@@ -41,8 +41,14 @@ namespace parser_logic{
     void reverse(nlohmann::json&, nlohmann::json);
     void round(nlohmann::json&, nlohmann::json);
     void e(nlohmann::json&, nlohmann::json);
+    void strip_html(nlohmann::json&, nlohmann::json);
+    
 
     /** ------------------- END Filters ------------------ */
+
+    std::string stripHtml(
+        const std::string& str
+    );
 
     std::string htmlEscaping(std::string text);
 

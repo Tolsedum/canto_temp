@@ -14,7 +14,8 @@ namespace parser_logic{
         std::map<std::string, std::function
             <void(nlohmann::json& value, nlohmann::json params)>
         > func_;
-        std::map<std::string, nlohmann::json>* obj_list_;
+        // std::map<std::string, nlohmann::json>* obj_list_;
+        nlohmann::json *obj_list_;
         ContentReader container_;
 
     protected:
@@ -34,7 +35,8 @@ namespace parser_logic{
 
     public:
         Variables(
-            std::map<std::string, nlohmann::json> *obj_list,
+            // std::map<std::string, nlohmann::json> *obj_list,
+            nlohmann::json *obj_list,
             ContentReader &container,
             int &iter_count
         );

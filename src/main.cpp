@@ -184,12 +184,25 @@ void parserMony(){
 // }
 
 
-/** https://ruden.github.io/twig-docs-ru/templates.html
- * 
- * Вывод предупреждения для отладки
- * Создать throw объект для обработки ошибок
- * Основные инструкции
+/* ToDo list
+    Вывод предупреждения для отладки
+    Создать throw объект для обработки ошибок
+    Основные инструкции
+    https://ruden.github.io/twig-docs-ru/templates.html
 */
+
+// config.json
+// {
+//     "canto_temp": {
+//         "templates_dir": "templates/",
+//         "mode": "precompile",           // "precompile" или "on_demand"
+//         "watch_changes": false,          // true только для разработки
+//         "cache_compiled": true,          // кэшировать скомпилированные в память
+//         "extension": ".html",
+//         "strict_mode": true,             // ошибка если переменная не найдена
+//         "auto_escape": true              // экранировать HTML по умолчанию
+//     }
+// }
 
 /*
     V   abs
@@ -254,7 +267,8 @@ void parserMony(){
 
 /**
  * Выполнил:
- * ToDo Исправить работу parent функции
+ * Удаление HTML тэгов strip_html
+ * Исправить работу parent функции
  * Экранирование HTML
  * Добавление инструкций клиента
  * Добавление фильтров клиента
