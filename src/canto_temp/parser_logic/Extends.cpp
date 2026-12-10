@@ -1,14 +1,15 @@
 #include "canto_temp/parser_logic/Extends.hpp"
 
-canto_temp::parser_logic::Block 
+canto_temp::parser_logic::Block* 
 canto_temp::parser_logic::Extends::getBlock(
     std::string block_name
 ){
     auto iter = child_block_list_.find(block_name); 
-    if(iter != child_block_list_.end()){
-        return iter->second;
-    }
-    return Block();
+    return iter != child_block_list_.end() ? &iter->second : nullptr;
+    // if(iter != child_block_list_.end()){
+    //     return &iter->second;
+    // }
+    // return Block();
 }
 std::vector<canto_temp::parser_logic::Block>
 canto_temp::parser_logic::Extends::getBlockContent(
@@ -51,20 +52,24 @@ canto_temp::parser_logic::Extends::getBlockContent(
                     tag, Tag::Cell::instruction_close
                 );
                 tag.next();
-                Block child_block = getBlock(word);
-                if(child_block.getNameBlock().empty()){
-                    child_block.setBlockName(word);
+                Block* child_block = getBlock(word);
+                if(child_block){
+                    if(child_block->getNameBlock().empty()){
+                        child_block->setBlockName(word);
+                    }
+                    
+                    for (auto &&bl : getBlockContent(word, tag)){
+                        // ret_value.push_back(bl);
+                        child_block->appendChild(bl);
+                    }
+                    if(child_block->notEmpty()){
+                        newBlock.appendChild(*child_block);
+                        newBlock.append(
+                            "<--@" + child_block->getNameBlock() + "@-->"
+                        );
+                    }
                 }
                 
-                for (auto &&bl : getBlockContent(word, tag)){
-                    // ret_value.push_back(bl);
-                    child_block.appendChild(bl);
-                }
-                if(child_block.notEmpty()){
-                    newBlock.appendChild(child_block);
-                    newBlock.append("<--@" + child_block.getNameBlock() + "@-->");
-                    // newBlock.append(child_block.getContent());
-                }
                 newBlock.append(tag.getCurrent());
             }else if(word == "endblock"){
                 parser_logic::skipBy(

@@ -9,7 +9,7 @@ void canto_temp::parser_logic::Block::setInsertParentContent(bool state){
 };
 
 void canto_temp::parser_logic::Block::append(char c){
-    content_.append(1, c);
+    content_.push_back(c);
 };
 
 void canto_temp::parser_logic::Block::append(std::string str){

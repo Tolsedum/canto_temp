@@ -456,8 +456,7 @@ std::map<std::string, std::string> canto_temp::parser_logic::lenReade(
     if(file_p.is_open()){
         auto fn_clear = [](std::string line, std::string code_word){
             std::string code{line.substr(code_word.size())};
-            canto_temp::parser_logic::ltrim(code);
-            canto_temp::parser_logic::rtrim(code);
+            canto_temp::parser_logic::trim(code);
             code.erase(code.size()-1);
             return code.substr(1);
         };
@@ -506,6 +505,10 @@ std::string canto_temp::parser_logic::getLenContent(
     return ret_value;
 }
 
+void canto_temp::parser_logic::trim(std::string &s){
+    ltrim(s);
+    rtrim(s);
+}
 
 void canto_temp::parser_logic::ltrim(std::string &s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {

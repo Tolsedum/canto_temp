@@ -1,6 +1,6 @@
 #ifndef CONTAINER_FILE_HPP
 #define CONTAINER_FILE_HPP
-// Version 1,0
+// Version 1,1
 /**
  *  __________________________________________ 
  * |                                          |
@@ -57,6 +57,7 @@ namespace content_reader{
         bool isNotEnd() override;
         char current() override;
         char next() override;
+        char backward() override;
         int pos() override;
         
         std::size_t find(std::string_view str, std::size_t p = 0) override;

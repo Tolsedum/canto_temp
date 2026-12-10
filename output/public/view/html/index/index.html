@@ -10,10 +10,18 @@
     
 {% endblock %}
 
-{% block content %} This content{% endblock %}
+{% block content %} This content 
+<div class="4">{% if content.comments %} <div>"STOP {{ title }}"</div>
+    {% if content.comments %} 
+        {% if content.comments %}
+            <div>"STOP {{ title }}"</div>
+        {% endif %}
+    {% endif %}
+{% endif %}</div>
+{% endblock %}
 
 {% block footer %}
 {{ parent() }}    
-footer
+this footer
     
 {% endblock %}

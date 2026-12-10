@@ -2,7 +2,7 @@
 #define VARIABLES_HPP
 
 #include "canto_temp/parser_logic/tools.hpp"
-// #include "canto_temp/parser_logic/Token.hpp"
+#include "canto_temp/parser_logic/Token.hpp"
 
 namespace canto_temp{
 namespace parser_logic{
@@ -16,7 +16,7 @@ namespace parser_logic{
         > func_;
         // std::map<std::string, nlohmann::json>* obj_list_;
         nlohmann::json *obj_list_;
-        ContentReader container_;
+        ContentReader *container_;
 
     protected:
         void scanOperators(Token &token, nlohmann::json& object_value);

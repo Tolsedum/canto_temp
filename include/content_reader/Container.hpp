@@ -1,6 +1,6 @@
 #ifndef CANTO_TMP_CONTAINER_HPP
 #define CANTO_TMP_CONTAINER_HPP
-// Version 1,0
+// Version 1,1
 /**
  *  __________________________________________ 
  * |                                          |
@@ -48,6 +48,7 @@ namespace content_reader{
         virtual bool isNotEnd() = 0;
         virtual char current() = 0;
         virtual char next() = 0;
+        virtual char backward() = 0;
         virtual int pos() = 0;
         virtual std::size_t find(std::string_view, std::size_t s = 0) = 0;
         virtual std::size_t find(char, std::size_t s = 0) = 0;

@@ -7,8 +7,8 @@
 CXX = g++
 
 # define any compile-time flags
-# CXXFLAGS	:= -std=c++20 -Wall -Wextra -g -ggdb
-CXXFLAGS	:= -std=c++23 -Wall -Wextra  -shared -fPIC -rdynamic # -static
+CXXFLAGS	:= -std=c++23 -Wall -Wextra -O3 -flto=8 -march=native # -g -ggdb
+# CXXFLAGS	:= -std=c++23 -Wall -Wextra -g -ggdb -flto -O2 -shared -fPIC -rdynamic # -static
 # ar -src output/lib/canto_temp.a src/main.o src/view/ViewConnector.o src/canto_temp/CantoTemp.o src/canto_temp/Parser.o src/canto_temp/parser_logic/Extends.o src/canto_temp/parser_logic/Tag.o src/canto_temp/parser_logic/Token.o src/canto_temp/parser_logic/tools.o src/canto_temp/parser_logic/Variables.o
 
 
@@ -18,8 +18,8 @@ CXXFLAGS	:= -std=c++23 -Wall -Wextra  -shared -fPIC -rdynamic # -static
 LFLAGS = -lcontentreader #-lcantotemp
 
 # define output directory
-# OUTPUT	:= output
-OUTPUT	:= output/lib
+OUTPUT	:= output
+# OUTPUT	:= output/lib
 
 # define source directory
 SRC		:= src
@@ -39,8 +39,8 @@ FIXPATH = $(subst /,\,$1)
 RM			:= del /q /f
 MD	:= mkdir
 else
-# MAIN	:= main
-MAIN	:= canto_temp.so
+MAIN	:= main
+# MAIN	:= canto_temp.so
 SOURCEDIRS	:= $(shell find $(SRC) -type d)
 INCLUDEDIRS	:= $(shell find $(INCLUDE) -type d)
 LIBDIRS		:= $(shell find $(LIB) -type d)

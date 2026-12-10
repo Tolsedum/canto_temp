@@ -1,6 +1,6 @@
 #ifndef CONTENT_READER
 #define CONTENT_READER
-// Version 1,0
+// Version 1,2
 /**
  *  __________________________________________ 
  * |                                          |
@@ -72,7 +72,9 @@ class ContentReader{
     std::shared_ptr<content_reader::Container> container_;
     
 public:
-    ContentReader(){};
+    ContentReader(){
+        container_ = nullptr;
+    };
     ContentReader(
         ContentSettings& contentParser
     );
@@ -90,11 +92,14 @@ public:
     bool isNotEnd();
     char current();
     char next();
+    char backward();
     int pos();
     void setPos(int);
     std::size_t find(std::string_view, std::size_t s = 0);
     std::size_t find(char, std::size_t s = 0);
     std::size_t size();
+
+    bool isValid();
 
     void print();
 };

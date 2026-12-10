@@ -1,17 +1,10 @@
+#pragma once
 #ifndef TOOLS_HPP
 #define TOOLS_HPP
 
-#include <map>
-#include <string>
-#include <vector>
-#include <locale>
-#include <cctype>
-#include <algorithm>
-#include <vector>
-#include <cmath>
+#include "fstream"
 #include "canto_temp/json.hpp"
-#include "ContentReader.hpp"
-#include "canto_temp/parser_logic/Token.hpp"
+#include "debug_log.hpp"
 
 namespace canto_temp{
 namespace parser_logic{
@@ -66,6 +59,7 @@ namespace parser_logic{
 
     // trim from end (in place)
     void rtrim(std::string &s);
+    void trim(std::string &s);
 
     bool isEmptyDicVar(nlohmann::json &dict);
     bool getBoolDicVar(nlohmann::json dic);

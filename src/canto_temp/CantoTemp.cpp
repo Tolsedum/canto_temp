@@ -10,6 +10,12 @@ extern "C" {
     void destroy(TemplateEngine* p) { delete p; }
 }
 
+// extern "C" {
+//     PLUGIN_EXPORT TemplateEngine* createPluginTemplate(){
+//         return new canto_temp::CantoTemp();
+//     }
+// }
+
 
 void canto_temp::CantoTemp::initializeContent(
     std::string&& output, std::string&& content

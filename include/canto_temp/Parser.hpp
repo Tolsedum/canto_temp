@@ -3,8 +3,17 @@
 
 // #include "ContentReader.hpp"
 #include "canto_temp/parser_logic/Extends.hpp"
+#include "debug_log.hpp"
 
 namespace canto_temp{
+    struct IfBranch {
+        std::string condition;
+        std::string body;
+    };
+
+    struct IfNode {
+        std::vector<IfBranch> branches;
+    };
     class Parser{
         bool if_exit_, is_append_;
         int iter_count_;
@@ -21,9 +30,12 @@ namespace canto_temp{
 
         
         void append(char c);
-        void append(std::string str);
+        void append(const std::string& str);
+        void append(const std::string&& str);
 
         void print();
+
+        void renderBody(const std::string& body);
 
         /**
          * For class constructor
@@ -35,7 +47,7 @@ namespace canto_temp{
          * @return String result
          */
         void readInstruction(
-            std::string instuction, Tag &tag
+            const std::string& instruction, Tag &tag
         );
         /**
          * @brief Start read tag (readVar or readInstruction)
@@ -53,7 +65,9 @@ namespace canto_temp{
             std::string& str, std::string nidle
         );
         bool breakLogic(
-            std::string& instruction_name, std::string& tag_name, Tag& tag
+            const std::string& instruction_name,
+            const std::string& tag_name, 
+            Tag& tag
         );
 
         void forFunctionBody(std::string content);
@@ -63,6 +77,7 @@ namespace canto_temp{
         void extendsInstruction(Tag &tag);
         void blockInstruction(Tag &tag);
         void ifInstruction(Tag &tag);
+        void ifInstructionOrig(Tag &tag);
         void setInstruction(Tag &tag);
         void includeInstruction(Tag &tag);
         void forInstruction(Tag &tag);
@@ -98,8 +113,9 @@ namespace canto_temp{
         void assign(std::string&&, nlohmann::json&&);
         void assign(nlohmann::json&&);
 
+        void render();
         void render(
-            std::string tag_name = ""
+            std::string input_instruction
         );
         void render(
             std::map<std::string, nlohmann::json> data

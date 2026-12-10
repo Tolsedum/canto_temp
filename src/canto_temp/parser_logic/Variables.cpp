@@ -7,7 +7,7 @@ canto_temp::parser_logic::Variables::Variables(
     int &iter_count
 )
     : obj_list_(obj_list)
-    , container_(container)
+    , container_(&container)
 {
     iter_count_ = &iter_count;
     pre_cell_ = Token::Cell::unknown;
@@ -394,16 +394,22 @@ nlohmann::json canto_temp::parser_logic::Variables::scanVariable(
     return object_value;
 }
 
-nlohmann::json canto_temp::parser_logic::Variables::parseVariable(void){
-    Token token(container_, iter_count_);
+nlohmann
+::json canto_temp
+::parser_logic
+::Variables
+::parseVariable(void){
+    Token token((*container_), iter_count_);
     nlohmann::json object_value = (*obj_list_);
     while (token.getIterCount()){
         Token::Cell cell = token.getCell();
-        if(cell == Token::Cell::eof){
-            break;
-        }else if(cell == Token::Cell::var_close 
-            || cell == Token::Cell::instruction_close
+         if(cell == Token::Cell::eof
+            || cell == Token::Cell::var_close
         ){
+            break;
+        }else if(cell == Token::Cell::instruction_close){
+            token.backward();
+            token.backward();
             break;
         }else if(cell == Token::Cell::bit_ore){
             scanBitOr(token, object_value);

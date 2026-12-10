@@ -1,9 +1,10 @@
-<div class="4">{% if content.comments %} 
-    "Div number 4 first" 
+{% if content.comments %}
+    STOP {{ title }}
+{% endif %}
+{% if content.comments %} 
     {% if content.comments %} 
-        "Div number 4 inside" 
         {% if content.comments %}
-            <div>"Div number 4 {{ title }}"</div>
+            STOP {{ title }}
         {% endif %}
     {% endif %}
-{% endif %}</div>
+{% endif %}

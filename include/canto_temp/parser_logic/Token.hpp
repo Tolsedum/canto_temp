@@ -67,12 +67,13 @@ namespace canto_temp{
         int *iter_count_;
         Cell cell_;
         std::string word;
-        std::shared_ptr<ContentReader> container_;
+        ContentReader *container_;
         
         char localNext(void);
+        
     public:
         Token(ContentReader &container, int *iter_count){
-            container_ = std::make_shared<ContentReader>(container);
+            container_ = &container;
             current_ = container_->current();
             next_init_ = false;
             is_operator_ = false;
@@ -87,6 +88,7 @@ namespace canto_temp{
         char getNext(void){return next_;};
         char getCurrent(void){return current_;};
         char next(void);
+        char backward(void);
         int getIterCount(){return (*iter_count_);};
         Cell getCell(void){return cell_;};
 

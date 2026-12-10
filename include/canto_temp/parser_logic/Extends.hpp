@@ -35,7 +35,7 @@ namespace parser_logic{
         bool getSaveBlocks(){return save_blocks_;};
         std::string getMainFileName(){return name_main_template_;};
         std::vector<Block> getBlockContent(std::string name_block, Tag &tag);
-        Block getBlock(std::string block_name);
+        Block* getBlock(std::string block_name);
     };
 }// parser_logic
 }// canto_temp

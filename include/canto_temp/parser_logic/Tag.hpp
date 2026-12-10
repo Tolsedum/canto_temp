@@ -2,6 +2,7 @@
 #define TAG_HPP
 
 #include "ContentReader.hpp"
+#include "debug_log.hpp"
 
 namespace canto_temp{
     class Tag{
@@ -17,7 +18,8 @@ namespace canto_temp{
             comment_close,       // #}
             space,
             unknown,
-            eof
+            eof,
+            line_feed           // /n
         };
 
     private:
@@ -38,15 +40,21 @@ namespace canto_temp{
         };
         ~Tag(){};
 
+        void print(){container_->print();};
         void initCurrent();
         void init();
+        void invalidateNext();
+        void collapseSpaces();
+        bool skipSpaces();
+        char update(void);
         char next();
+        char backward(void);
         char getNext();
         char getCurrent();
+        char peekNext();
         int getIterCount(){return (*iter_count_);};
         Cell getCell(){return cell_;};
-
-        void print(){container_->print();};
+        
     };
 }
 #endif // TAG_HPP

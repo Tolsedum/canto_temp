@@ -76,8 +76,7 @@ void parserMony(){
       
          std::string code, ru, en;
          for (std::string line; std::getline(file_p, line); ){
-             canto_temp::parser_logic::ltrim(line);
-             canto_temp::parser_logic::rtrim(line);
+             canto_temp::parser_logic::trim(line);
              if(line.find("<td>") != std::string::npos){
                  line = line.substr(4);
                  line.erase(line.size()-5);
@@ -266,6 +265,12 @@ void parserMony(){
 */
 
 /**
+ * Выполнить:
+ * V Оптимизировать выполнение кода по скорости
+ * V Исправить появление лишних символов в вёрстке
+ * V Добавить удаление переходов на новую строку
+ * V Добавить удаление лишних пробелов
+ * ToDo Добавить список тыгов, где не трогать схлопывание
  * Выполнил:
  * Удаление HTML тэгов strip_html
  * Исправить работу parent функции
@@ -298,9 +303,9 @@ int main(){ // int argc, char *argv[]
     // parserMony();
     // parserLang();
     // exit(0);
-    return 0;
-    listTest();
-    return 0;
+    // return 0;
+    // listTest();
+    // return 0;
 
 
 
@@ -337,6 +342,8 @@ int main(){ // int argc, char *argv[]
 
 
     std::string file_name{"public/view/html/index/index.html"};
+    // std::string file_name{"tests/if_else/source4.html"};
+    
     std::string output{};
 
     ContentSettings contentSettings;

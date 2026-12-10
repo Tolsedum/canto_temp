@@ -34,8 +34,8 @@
  * |__________________________________________|
  */
 #include <iostream>
+// #include "CantoTemp/TemplateEngine.hpp"
 #include "/media/tolsedum/user/IT/progects/my_site/include/Plugins/CantoTemp/TemplateEngine.hpp"
-// #include "/media/tolsedum/user/IT/Поделки/для тестов/include/canto_temp/CantoTempPlugin.hpp"
 
 #include "canto_temp/Parser.hpp"
 #include "ContentReader.hpp"

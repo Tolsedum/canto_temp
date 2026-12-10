@@ -5,6 +5,13 @@ char canto_temp::Token::localNext(void){
     return container_->next();
 }
 
+char canto_temp::Token::backward(void){
+    next_ = current_;
+    next_init_ = true;
+    current_ = container_->backward();
+    return current_;
+}
+
 char canto_temp::Token::next(void){
     if(next_init_){
         current_ = next_;
