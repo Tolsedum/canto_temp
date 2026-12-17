@@ -2,7 +2,6 @@
 #define TAG_HPP
 
 #include "ContentReader.hpp"
-#include "debug_log.hpp"
 
 namespace canto_temp{
     class Tag{
@@ -23,7 +22,12 @@ namespace canto_temp{
         };
 
     private:
-        bool next_init_;
+        bool tag_is_init_
+            , next_init_
+            , collapse_space_
+            , collapse_feed_line_
+            , remove_line_feed_;
+
         char current_, next_;
         int *iter_count_;
         Cell cell_;
@@ -31,20 +35,27 @@ namespace canto_temp{
         
         char localNext(void);
     public:
-        Tag(ContentReader &container, int &iter_count){
-            container_ = std::make_shared<ContentReader>(container);
-            current_ = container_->current();
-            next_init_ = false;
-            iter_count_ = &iter_count; //container.size() - container.pos()+1;
-            init();
-        };
+        Tag(ContentReader &container, int &iter_count);
+        Tag(
+            ContentReader &container,
+            int &iter_count,
+            bool collapse_space,
+            bool collapse_feed_line,
+            bool remove_line_feed
+        );
         ~Tag(){};
 
         void print(){container_->print();};
-        void initCurrent();
+        // void initCurrent();
+        /** Изменение состояния схлопывания */
+        void setColapsedSpace(bool state);
+        bool getColapsedSpace(){return collapse_space_;};
         void init();
         void invalidateNext();
         void collapseSpaces();
+        void collapse(char c);
+        bool collapseFeedLine();
+        bool isInit(){return tag_is_init_;};
         bool skipSpaces();
         char update(void);
         char next();

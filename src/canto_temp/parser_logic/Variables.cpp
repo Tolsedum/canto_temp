@@ -333,6 +333,13 @@ nlohmann::json canto_temp::parser_logic::Variables::scanVariable(
         if(cell == Token::Cell::var_open){
             token.next();
             continue;
+        }else if(
+            cell == Token::Cell::left_paren
+            || cell == Token::Cell::right_paren
+        ){
+            token.next();
+            continue;
+            // object_value = scanParams(token);
         }else if(cell == Token::Cell::left_bracket){
             object_value = scanLeftBracket(token, object_value);
         }else if(cell == Token::Cell::var_close){

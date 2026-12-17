@@ -1,21 +1,68 @@
 #include "canto_temp/Parser.hpp"
 
+namespace canto_temp{
+
+ParamsSettings::ParamsSettings(){
+    params = 0;
+    use_tag = false;
+}
+ParamsSettings::ParamsSettings(
+    std::vector<std::string> tags
+){
+    params = 0;
+    for (auto &&tag : tags){
+        exclude_tags.push_back(tag);
+    }
+    use_tag = !exclude_tags.empty();
+}
+
+void ParamsSettings::setUseTag(bool state){
+    use_tag = state;
+}
+
+void ParamsSettings::setFlag(unsigned int flag){
+    params |= flag;
+}
+
+void ParamsSettings::unsetFlag(unsigned int flag){
+    params ^= flag;
+}
+
+bool ParamsSettings::isFlagExists(unsigned int flag){
+    return params & flag;
+}
+
+bool ParamsSettings::isTagExists(const std::string& tag_name){
+    for (auto &&exclude_tag_name : exclude_tags){
+        if(exclude_tag_name == tag_name) return true;
+    }
+    return false;
+}
+
+bool ParamsSettings::isActive(){
+    return params > 0;
+}
+
+bool ParamsSettings::useTags(){
+    return use_tag;
+}
+
 /***************************** Public *****************************/
-canto_temp::Parser::Parser(
+Parser::Parser(
     std::string& output,
     ContentSettings& contentSettings
 ): output_(&output){
     contentInit(ContentSettings{contentSettings});
 }
 
-canto_temp::Parser::Parser(
+Parser::Parser(
     std::string&& output,
     ContentSettings&& contentSettings
 ) : output_(&output){
     contentInit(std::move(contentSettings));
 }
 
-canto_temp::Parser::Parser(
+Parser::Parser(
     std::string& output,
     ContentSettings& contentSettings,
     std::shared_ptr<parser_logic::Extends> extend
@@ -24,9 +71,60 @@ canto_temp::Parser::Parser(
     contentInit(std::forward<ContentSettings>(contentSettings));
 }
 
-void canto_temp::Parser::contentInit(
+Parser::Parser(
+    std::string& output,
+    ContentSettings& contentSettings,
+    std::shared_ptr<parser_logic::Extends> extend,
+    std::shared_ptr<ParamsSettings> paramsSettings
+) : output_(&output)
+    , extends_(extend){
+    contentInit(
+        std::forward<ContentSettings>(contentSettings),
+        paramsSettings
+    );
+}
+Parser::Parser(
+    std::string&& output,
+    ContentSettings&& contentSettings,
+    std::shared_ptr<ParamsSettings> paramsSettings
+) : output_(&output){
+    contentInit(
+        std::forward<ContentSettings>(contentSettings),
+        paramsSettings
+    );
+}
+
+Tag Parser::initTag(
+    ContentReader &container,
+    int &iter_count,
+    bool collapse_space,
+    bool collapse_line_feed,
+    bool remove_line_feed
+){
+    Tag tag = Tag(
+        container, 
+        iter_count,
+        collapse_space,
+        collapse_line_feed,
+        remove_line_feed
+    );
+    return tag;
+}
+
+
+
+void Parser::contentInit(
+    ContentSettings&& contentSettings,
+    std::shared_ptr<ParamsSettings> paramsSettings
+){
+    paramsSettings_ = paramsSettings;
+    contentInit(std::forward<ContentSettings>(contentSettings));
+}
+
+void Parser::contentInit(
     ContentSettings&& contentSettings
 ){
+    
     if_exit_ = false;
     is_append_ = false;
     container_.contentInit(
@@ -36,6 +134,7 @@ void canto_temp::Parser::contentInit(
     var_controller_ = std::make_shared<parser_logic::Variables>(
         &obj_list_, container_, iter_count_
     );
+    
     if(!extends_){
         extends_ = std::make_shared<parser_logic::Extends>(
             var_controller_
@@ -43,7 +142,7 @@ void canto_temp::Parser::contentInit(
     }
 }
 
-void canto_temp::Parser::shutdown(){
+void Parser::shutdown(){
     if_exit_ = false;
     is_append_ = false;
     container_.clear();
@@ -54,7 +153,7 @@ void canto_temp::Parser::shutdown(){
     output_ = nullptr;
 }
 
-void canto_temp::Parser::initParser(
+void Parser::initParser(
     std::string& output,
     ContentSettings& contentSettings
 ){
@@ -62,7 +161,16 @@ void canto_temp::Parser::initParser(
     contentInit(ContentSettings{contentSettings});
 }
 
-void canto_temp::Parser::assign(
+void Parser::initParser(
+    std::string& output,
+    ContentSettings& contentSettings,
+    std::shared_ptr<ParamsSettings> paramsSettings
+){
+    output_ = &output;
+    contentInit(ContentSettings{contentSettings}, paramsSettings);
+}
+
+void Parser::assign(
     std::map<std::string, nlohmann::json>& list
 ){
     for (auto& [key, value] : list){
@@ -70,21 +178,21 @@ void canto_temp::Parser::assign(
     }
 }
 
-void canto_temp::Parser::assign(
+void Parser::assign(
     std::string& key, nlohmann::json& obj
 ){
     // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
     obj_list_[key] = obj;
 }
 
-void canto_temp::Parser::assign(
+void Parser::assign(
     nlohmann::json& obj
 ){
     // obj_list_.insert(std::pair<std::string, nlohmann::json>(key, obj));
     obj_list_ = obj;
 }
 
-void canto_temp::Parser::assign(
+void Parser::assign(
     std::map<std::string, nlohmann::json>&& list
 ){
     for (auto& [key, value] : list){
@@ -92,19 +200,19 @@ void canto_temp::Parser::assign(
     }
 }
 
-void canto_temp::Parser::assign(
+void Parser::assign(
     std::string&& key, nlohmann::json&& obj
 ){
     obj_list_[std::move(key)] = std::move(obj);
 }
 
-void canto_temp::Parser::assign(
+void Parser::assign(
     nlohmann::json&& obj
 ){
     obj_list_ = std::move(obj);
 }
 
-bool canto_temp::Parser::breakLogic(
+bool Parser::breakLogic(
     const std::string& instruction_name,
     const std::string& tag_name,
     Tag& tag
@@ -132,21 +240,21 @@ bool canto_temp::Parser::breakLogic(
     return result;
 }
 
-void canto_temp::Parser::append(char c){
+void Parser::append(char c){
     output_->push_back(c);
     is_append_ = true;
 }
-void canto_temp::Parser::append(const std::string& str){
+void Parser::append(const std::string& str){
     output_->append(str);
     is_append_ = true;
 }
 
-void canto_temp::Parser::append(const std::string&& str){
+void Parser::append(const std::string&& str){
     output_->append(std::move(str));
     is_append_ = true;
 }
 
-void canto_temp::Parser::print(){
+void Parser::print(){
     std::cout << std::endl 
         << "-----------print BEGIN-----------" << std::endl;
     container_.print();
@@ -157,27 +265,83 @@ void canto_temp::Parser::print(){
     << std::endl;
 }
 
-void canto_temp::Parser::render(){
+void Parser::render(){
     render("");
 }
 
-void canto_temp::Parser::render(
+void Parser::render(
     std::string input_instruction
 ){
     bool not_skip_append = true;
+    // ToDo use_tags надо передовать родителем. Так как наследник если встретит правильный тэг, выключит его и будет удалять пробелы там где не надо
+    bool use_tags = paramsSettings_->useTags();
     
-    Tag tag(container_, iter_count_);
+    Tag tag = initTag(
+        container_, 
+        iter_count_,
+        paramsSettings_->isFlagExists((int)Params::collapse_space),
+        paramsSettings_->isFlagExists((int)Params::collapse_line_feed),
+        paramsSettings_->isFlagExists((int)Params::remove_line_feed)
+    );
+    
+    int count_open_tag = 0;
+    
+    std::string tag_name{};
 
     while (container_.isNotEnd()){
         try{
+            
             Tag::Cell cell = tag.getCell();
+            char current = tag.getCurrent();
+            if(use_tags){
+                if(current == '<'){
+                    parser_logic::skipSpace(tag);
+                    tag.next();
+                    std::string name = 
+                        parser_logic::getStringByChars(
+                            tag, {' ','>', '"', '\''}
+                        );
+                    // std::cout 
+                    //     << std::string("/" + tag_name) << " "<< name
+                    // << std::endl;
+                    if(!name.empty()){
+                        if(std::string("/" + tag_name) == name){
+                            --count_open_tag;
+                            if(count_open_tag == 0){
+                                tag.setColapsedSpace(true);
+                                paramsSettings_->setUseTag(true);
+                                paramsSettings_->setFlag(
+                                    (int)Params::collapse_space
+                                );
+                                tag_name.clear();
+                            }
+                        }else if(tag_name == name){
+                            ++count_open_tag;
+                        }else if(
+                            count_open_tag == 0
+                            && paramsSettings_->isTagExists(name)
+                        ){
+                            tag_name = name;
+                            tag.setColapsedSpace(false);
+                            paramsSettings_->setUseTag(false);
+                            paramsSettings_->unsetFlag(
+                                (int)Params::collapse_space
+                            );
+                            ++count_open_tag;
+                        }
+                    }
+                    // tag.update();
+                    append(current);
+                    append(name);
+                    continue;
+                }
+            }
             
             if(cell == Tag::Cell::line_feed){
-                tag.next();
-                continue;
+                append(current);
             }else if(cell == Tag::Cell::eof){
                 not_skip_append = false;
-                append(tag.getCurrent());
+                append(current);
                 break;
             }else if(cell == Tag::Cell::var_open){
                 tag.next();
@@ -223,7 +387,7 @@ void canto_temp::Parser::render(
                 || cell == Tag::Cell::space
                 || cell == Tag::Cell::number
             ){
-                append(tag.getCurrent());
+                append(current);
             }
             // else if(cell == Tag::Cell::unknown){
             //     // ToDo error
@@ -254,21 +418,21 @@ void canto_temp::Parser::render(
     renderExtensions();
 }
 
-void canto_temp::Parser::render(
+void Parser::render(
     std::map<std::string, nlohmann::json> list
 ){
     assign(list);
     render();
 }
 
-void canto_temp::Parser::addFilterFunctions(
+void Parser::addFilterFunctions(
     std::string& func_name, 
     std::function<void(nlohmann::json&, nlohmann::json)> f
 ){
     var_controller_->addFilterFunctions(func_name, f);
 }
 
-void canto_temp::Parser::addInstructionFunction(
+void Parser::addInstructionFunction(
     std::string& func_name, 
     std::function<void(Tag&)> func
 ){
@@ -287,7 +451,7 @@ void canto_temp::Parser::addInstructionFunction(
 
 
 
-std::string canto_temp::Parser::eraseByNidle(
+std::string Parser::eraseByNidle(
     std::string& str, std::string nidle
 ){
     std::string first{str};
@@ -299,7 +463,7 @@ std::string canto_temp::Parser::eraseByNidle(
     return first;
 }
 
-void canto_temp::Parser::readInstruction(
+void Parser::readInstruction(
     const std::string& instruction, Tag &tag
 ){
     std::string value{};
@@ -326,7 +490,7 @@ void canto_temp::Parser::readInstruction(
     }
 }
 
-void canto_temp::Parser::renderExtensions(){
+void Parser::renderExtensions(){
     if(extends_->getRender()){
         if_exit_ = false;
         ContentSettings contentSettings;
@@ -347,7 +511,7 @@ void canto_temp::Parser::renderExtensions(){
     }
 }
 
-void canto_temp::Parser::extendsInstruction(Tag &tag){
+void Parser::extendsInstruction(Tag &tag){
     if(tag.getCell() == Tag::Cell::space){
         parser_logic::skipSpace(tag);
     }
@@ -364,11 +528,13 @@ void canto_temp::Parser::extendsInstruction(Tag &tag){
     );
 }
 
-void canto_temp::Parser::blockInstruction(Tag &tag){
+void Parser::blockInstruction(Tag &tag){
     if(tag.getCell() == Tag::Cell::space){
         parser_logic::skipSpace(tag);
     }
-    
+    bool params_state = tag.getColapsedSpace();
+    tag.setColapsedSpace(false);
+
     std::string word = 
         parser_logic::getWord(tag, Tag::Cell::id);
 
@@ -402,12 +568,12 @@ void canto_temp::Parser::blockInstruction(Tag &tag){
                 auto dict = obj_list_;
                 ContentSettings contentSettings;
                 contentSettings.setContent(content);
-                canto_temp::Parser parser(
+                Parser parser(
                     (*output_),
                     contentSettings,
-                    extends_
+                    extends_,
+                    paramsSettings_
                 );
-                
                 parser.assign(dict);
                 parser.render();
             }
@@ -420,28 +586,30 @@ void canto_temp::Parser::blockInstruction(Tag &tag){
             }
         }
     }
+    tag.setColapsedSpace(params_state);
 }
 
-void canto_temp::Parser::renderBody(const std::string& body) {
+void Parser::renderBody(const std::string& body) {
     if (body.empty()) return;
     ContentSettings cs;
     cs.setContent(body);
 
-    Parser parser((*output_), cs, extends_);
+    Parser parser((*output_), cs, extends_, paramsSettings_);
     parser.assign(obj_list_);
     parser.render("if");
-// std::cout << (*output_) << std::endl;
 }
 
-void canto_temp::Parser::ifInstruction(Tag& tag) {
+void Parser::ifInstruction(Tag& tag) {
     // tag стоит на первом символе условия (после skipSpace в render)
     bool taken = parser_logic::getBoolDicVar(
         var_controller_->parseVariable()
     );
-// ToDo В конце оставляет %e от else
+    
     tag.update();
     parser_logic::skipBy(tag, Tag::Cell::instruction_close);
     tag.next();   // за %}
+    // ! Где-то происходит утечка. По этому поставил коррекцию
+    iter_count_ = container_.size() - container_.pos();
     
     std::string body;
     int nested = 0;
@@ -539,67 +707,7 @@ void canto_temp::Parser::ifInstruction(Tag& tag) {
     if (taken && !rendered) renderBody(body);
 }
 
-
-void canto_temp::Parser::ifInstructionOrig(Tag &tag){
-    std::string content{};
-    int count_if = 0;
-    bool skip = false;
-    if(
-        parser_logic::getBoolDicVar(var_controller_->parseVariable())
-    ){
-        render("if");
-        skip = true;
-    }
-    tag.update();
-    if(!if_exit_){
-        while (container_.isNotEnd()){
-            Tag::Cell cell = tag.getCell();
-            if(cell == Tag::Cell::instruction_open){
-                tag.next();
-                
-                parser_logic::skipSpace(tag);
-                std::string instruction_name = 
-                    parser_logic::getWord(tag, Tag::Cell::id);
-                parser_logic::skipSpace(tag);
-
-                if(instruction_name == "endif"){
-                    if(count_if == 0){
-                        break;
-                    }else
-                        count_if--;
-                }else if(instruction_name == "elseif"){
-                    if(count_if == 0 && !skip){
-                        if(parser_logic::getBoolDicVar(
-                            var_controller_->parseVariable()
-                        )){
-                            render("if");
-                            skip = true;
-                        }
-                        tag.update();
-                    }
-                }else if(instruction_name == "else"){
-                    if(count_if == 0 && !skip){
-                        if(tag.getCurrent() == '}'){
-                            tag.next();
-                        }
-                        render("if");
-                        break;
-                    }
-                }else if(instruction_name == "if"){
-                    count_if ++;
-                }
-            }else{
-                tag.next();
-            }
-        }
-        if(tag.getCurrent() == '}'){
-            tag.next();
-        }
-    }
-    if_exit_ = false;
-}
-
-void canto_temp::Parser::setInstruction(Tag &tag){
+void Parser::setInstruction(Tag &tag){
     parser_logic::skipSpace(tag);
     std::string name_var = 
         parser_logic::getWord(tag, Tag::Cell::id);
@@ -617,21 +725,22 @@ void canto_temp::Parser::setInstruction(Tag &tag){
     }
 }
 
-void canto_temp::Parser::forFunctionBody(
+void Parser::forFunctionBody(
     std::string content
 ){  
     ContentSettings contentSettings;
     contentSettings.setContent(content);
-    canto_temp::Parser parser(
+    Parser parser(
         (*output_),
         contentSettings,
-        extends_
+        extends_,
+        paramsSettings_
     );
     parser.assign(obj_list_);
     parser.render();
 }
 
-void canto_temp::Parser::forInstruction(Tag &tag){
+void Parser::forInstruction(Tag &tag){
     parser_logic::skipSpace(tag);
 
     std::string key_var= parser_logic::getWord(tag, Tag::Cell::id);
@@ -673,12 +782,12 @@ void canto_temp::Parser::forInstruction(Tag &tag){
     tag.next();
 }
 
-void canto_temp::Parser::includeInstruction(Tag &tag){
+void Parser::includeInstruction(Tag &tag){
     parser_logic::skipSpace(tag);
     
     std::string file_name{};
     if(tag.getCurrent() == '"' || tag.getCurrent() == '\''){
-        file_name = canto_temp::parser_logic::getWord(
+        file_name = parser_logic::getWord(
             tag, Tag::Cell::id
         );
         file_name.erase(0, 1);
@@ -693,12 +802,13 @@ void canto_temp::Parser::includeInstruction(Tag &tag){
         auto dict = obj_list_;
         ContentSettings contentSettings;
         contentSettings.setFileName(file_name);
-        canto_temp::Parser parser(
+        Parser parser(
             std::move((*output_)), 
-            std::move(contentSettings)
+            std::move(contentSettings),
+            paramsSettings_
         );
         parser.assign(dict);
-        parser.render();
+        parser.render("include");
     }else {
         // ToDo error
         output_->append("File is not exists: " + file_name);
@@ -707,3 +817,5 @@ void canto_temp::Parser::includeInstruction(Tag &tag){
 
 
 /***************************** END Private *****************************/
+}
+

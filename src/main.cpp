@@ -183,13 +183,6 @@ void parserMony(){
 // }
 
 
-/* ToDo list
-    Вывод предупреждения для отладки
-    Создать throw объект для обработки ошибок
-    Основные инструкции
-    https://ruden.github.io/twig-docs-ru/templates.html
-*/
-
 // config.json
 // {
 //     "canto_temp": {
@@ -264,14 +257,26 @@ void parserMony(){
         url_encode
 */
 
+/* ToDo list
+    Вывод предупреждения для отладки
+    Создать throw объект для обработки ошибок
+    Основные инструкции
+    https://ruden.github.io/twig-docs-ru/templates.html
+*/
 /**
  * Выполнить:
  * V Оптимизировать выполнение кода по скорости
  * V Исправить появление лишних символов в вёрстке
  * V Добавить удаление переходов на новую строку
  * V Добавить удаление лишних пробелов
- * ToDo Добавить список тыгов, где не трогать схлопывание
+ * V Добавить список тэгов, где не трогать схлопывание
+ * ToDo Доделать и проверить Readmy
+ * ToDo Оптимизация: В ifInstruction по taken если false можно скипать весь блок
  * Выполнил:
+ * Оптимизировано выполнение кода по скорости
+ * Исправлено появление лишних символов в вёрстке
+ * Добавлено схлопывание лишних пробелов
+ * Добавлен список тэгов, где не трогать схлопывание
  * Удаление HTML тэгов strip_html
  * Исправить работу parent функции
  * Экранирование HTML
@@ -305,8 +310,6 @@ int main(){ // int argc, char *argv[]
     // exit(0);
     // return 0;
     // listTest();
-    // return 0;
-
 
 
     std::vector<std::map<std::string, nlohmann::json>> xs;
@@ -336,27 +339,31 @@ int main(){ // int argc, char *argv[]
     list_vars["count"] = 1;
 
     list_vars["items"] = {
-        // {"user1","param1"}, {"user2","param2"}, {"user3","param3"}
         "user1", "user2", "user3", "user4", "user5", "user6", "user7"
     };
 
 
-    std::string file_name{"public/view/html/index/index.html"};
     // std::string file_name{"tests/if_else/source4.html"};
-    
+    std::string file_name{"public/view/html/index/index.html"};
     std::string output{};
 
     ContentSettings contentSettings;
     canto_temp::Parser parser;
 
     contentSettings.setFileName(file_name);
-    // (
-    //     std::move(output), 
-    //     std::move(contentSettings)
-    // );
+    std::vector<std::string> v{"nospace"};
+    std::shared_ptr<canto_temp::ParamsSettings> ps =
+        std::make_shared<canto_temp::ParamsSettings>(v);
+    ps->setFlag(
+        (int)canto_temp::Params::collapse_space
+        // | (int)canto_temp::Params::collapse_line_feed
+        | (int)canto_temp::Params::remove_line_feed 
+    );
+    
     parser.initParser(
         output,
         contentSettings
+        , ps
     );
     
     parser.assign(list_vars);

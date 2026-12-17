@@ -62,7 +62,7 @@ namespace canto_temp{
             eof
         };
     protected:
-        bool next_init_, is_operator_;
+        bool next_init_, is_operator_, use_collapse_;
         char current_, next_, pre_;
         int *iter_count_;
         Cell cell_;

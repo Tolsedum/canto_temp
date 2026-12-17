@@ -95,6 +95,29 @@ namespace parser_logic{
         return ret_var;
     }
 
+    template<class T>
+    std::string getStringByChars(
+        T &token, std::vector<char> stop_cells
+    ){
+        std::string ret_var{};
+        // ToDo token.getIterCount заканчивается на "/nospac" e выпадает
+        while (token.getIterCount()){
+            char cell = token.getCurrent();
+            auto it = std::find(
+                stop_cells.begin(), 
+                stop_cells.end(), 
+                cell
+            );
+            if(it != stop_cells.end()){
+                break;
+            }else{
+                ret_var.append(1, token.getCurrent());
+            }
+            token.next();
+        }
+        return ret_var;
+    }
+
     template<class T, typename Cell>
     std::string getStringByCell(
         T &token, Cell stop_cell

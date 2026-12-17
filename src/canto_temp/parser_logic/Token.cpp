@@ -9,6 +9,7 @@ char canto_temp::Token::backward(void){
     next_ = current_;
     next_init_ = true;
     current_ = container_->backward();
+    (*iter_count_)++;
     return current_;
 }
 

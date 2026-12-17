@@ -5,12 +5,10 @@ canto_temp::parser_logic::Extends::getBlock(
     std::string block_name
 ){
     auto iter = child_block_list_.find(block_name); 
-    return iter != child_block_list_.end() ? &iter->second : nullptr;
-    // if(iter != child_block_list_.end()){
-    //     return &iter->second;
-    // }
-    // return Block();
+    return iter != child_block_list_.end() 
+        ? &iter->second : nullptr;
 }
+
 std::vector<canto_temp::parser_logic::Block>
 canto_temp::parser_logic::Extends::getBlockContent(
     std::string name_block, Tag &tag

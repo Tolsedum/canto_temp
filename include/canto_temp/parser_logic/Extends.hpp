@@ -13,6 +13,7 @@ namespace parser_logic{
         bool save_blocks_, render_;
         std::string name_main_template_;
         std::map<std::string, Block> child_block_list_;
+        std::shared_ptr<Tag> tag_;
         std::shared_ptr<parser_logic::Variables> var_controller_;
     public:
         Extends(
