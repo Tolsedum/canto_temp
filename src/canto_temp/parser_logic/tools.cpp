@@ -378,7 +378,9 @@ void canto_temp::parser_logic::e(
 
 /** ------------------- END Filters ------------------ */
 
-std::string canto_temp::parser_logic::stripHtml(const std::string& str) {
+std::string canto_temp::parser_logic::stripHtml(
+    const std::string& str
+) {
     std::string result;
     bool inTag = false;
     for (char c : str) {

@@ -35,6 +35,8 @@ canto_temp::parser_logic::Variables::Variables(
             {"replace", parser_logic::replace},
             {"reverse", parser_logic::reverse},
             {"round", parser_logic::round},
+            {"strip_html", parser_logic::strip_html},
+            {"trim", parser_logic::trim},
             {"e", parser_logic::e},
         };
 
